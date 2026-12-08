@@ -1,9 +1,7 @@
 services:
   hdradio2icecast:
-    # Prebuilt image (amd64 + arm64): `docker compose pull` fetches it.
-    # To build from source instead: `docker compose up -d --build`.
+    # Prebuilt image for amd64 and arm64, published from this repo's main branch.
     image: ghcr.io/zacs/hdradio2icecast:latest
-    build: .
     container_name: hdradio2icecast
     restart: unless-stopped
     # Needed for raw USB access to the RTL-SDR.

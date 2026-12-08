@@ -20,17 +20,13 @@ cd hdradio2icecast
 cp .env.example .env
 ```
 
-Edit `.env`. At minimum, set `FM_FREQUENCY` to your station and set the Icecast host, mount and source password. Then pull the prebuilt image and start it:
-
-```bash
-docker compose pull
-```
+Edit `.env`. At minimum, set `FM_FREQUENCY` to your station and set the Icecast host, mount and source password. Then start it. The first run pulls the prebuilt image:
 
 ```bash
 docker compose up -d
 ```
 
-To build the image from source instead of pulling it, run `docker compose up -d --build`.
+To use an image built from this checkout instead, run `docker build -t ghcr.io/zacs/hdradio2icecast:latest .` before `docker compose up -d`.
 
 Watch it lock on to the station. The first `Synchronized` line usually appears within 10–60 seconds, and audio starts soon after:
 
