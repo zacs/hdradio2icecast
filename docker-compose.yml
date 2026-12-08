@@ -1,5 +1,8 @@
 services:
   hdradio2icecast:
+    # Prebuilt image (amd64 + arm64): `docker compose pull` fetches it.
+    # To build from source instead: `docker compose up -d --build`.
+    image: ghcr.io/zacs/hdradio2icecast:latest
     build: .
     container_name: hdradio2icecast
     restart: unless-stopped
