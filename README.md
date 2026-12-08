@@ -14,19 +14,31 @@ Tune an HD Radio (NRSC-5) station with a cheap RTL-SDR USB dongle, and stream it
 
 ## Quick start
 
-```bash
-git clone https://github.com/zacs/hdradio2icecast.git
-cd hdradio2icecast
-cp .env.example .env
+The image is published at [`ghcr.io/zacs/hdradio2icecast:latest`](https://github.com/zacs/hdradio2icecast/pkgs/container/hdradio2icecast) for amd64 and arm64.
+
+Save this as `docker-compose.yml`, with your station's frequency and your Icecast details:
+
+```yaml
+services:
+  hdradio2icecast:
+    image: ghcr.io/zacs/hdradio2icecast:latest
+    restart: unless-stopped
+    privileged: true          # raw USB access to the dongle
+    network_mode: host        # lets ICECAST_HOST=localhost reach Icecast on this machine
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb   # see a re-plugged dongle without a restart
+    environment:
+      FM_FREQUENCY: "101.1"         # your HD Radio station, in MHz
+      ICECAST_HOST: localhost
+      ICECAST_MOUNT: /radio
+      ICECAST_PASSWORD: change-me   # <source-password> from icecast.xml
 ```
 
-Edit `.env`. At minimum, set `FM_FREQUENCY` to your station and set the Icecast host, mount and source password. Then start it. The first run pulls the prebuilt image:
+Start it:
 
 ```bash
 docker compose up -d
 ```
-
-To use an image built from this checkout instead, run `docker build -t ghcr.io/zacs/hdradio2icecast:latest .` before `docker compose up -d`.
 
 Watch it lock on to the station. The first `Synchronized` line usually appears within 10–60 seconds, and audio starts soon after:
 
@@ -36,11 +48,11 @@ docker compose logs -f
 
 Listen at `http://<icecast-host>:<port><mount>`, e.g. `http://localhost:8000/radio`.
 
-After changing `.env`, run `docker compose up -d` again to apply it.
+After changing settings, run `docker compose up -d` again to apply them.
 
 ### Updating
 
-The image at `ghcr.io/zacs/hdradio2icecast:latest` is rebuilt on every change to `main`. To update, pull it and recreate the container:
+`:latest` is rebuilt on every change to `main`. To update, pull it and recreate the container:
 
 ```bash
 docker compose pull
@@ -52,7 +64,9 @@ docker compose up -d
 
 ## Configuration
 
-All settings live in `.env`. Copy it from `.env.example`, which lists every setting with its default. Blank values use the default. `.env` is gitignored and isn't copied into the image.
+Everything is set with environment variables. Only `FM_FREQUENCY` is required; anything you leave out uses the default below.
+
+[`.env.example`](.env.example) lists every setting with its default. To keep settings in a file instead of in your compose file, copy it to `.env`, edit it, and replace `environment:` with `env_file: .env`, as this repo's [`docker-compose.yml`](docker-compose.yml) does.
 
 ### SDR
 
@@ -161,10 +175,10 @@ rtl_test -t
 ## Troubleshooting
 
 **`Configuration error: FM_FREQUENCY is required`**
-- You haven't set `FM_FREQUENCY` in `.env`. Set it, then run `docker compose up -d`.
+- You haven't set `FM_FREQUENCY`. Set it, then run `docker compose up -d`.
 
 **`env file … .env not found`**
-- Copy `.env.example` to `.env` first.
+- Your compose file uses `env_file: .env` (as this repo's does). Copy `.env.example` to `.env` first.
 
 **Container starts but never produces audio:**
 - Check `docker compose logs -f` for `Synchronized`. If it never appears, the signal is too weak.
@@ -186,6 +200,16 @@ rtl_test -t
 - Not every station sends title and artist data.
 - Check the logs for `Title:` / `Artist:` lines from nrsc5.
 - Metadata updates need the source password to have admin rights on the mount.
+
+## Building from source
+
+To run your own build instead of the published image, tag it with the same name before starting:
+
+```bash
+docker build -t ghcr.io/zacs/hdradio2icecast:latest .
+```
+
+Running `docker compose pull` later replaces it with the published image again.
 
 ## License
 
