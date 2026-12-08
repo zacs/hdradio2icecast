@@ -1,6 +1,7 @@
 services:
   hdradio2icecast:
-    build: .
+    # Prebuilt image for amd64 and arm64, published from this repo's main branch.
+    image: ghcr.io/zacs/hdradio2icecast:latest
     container_name: hdradio2icecast
     restart: unless-stopped
     # Needed for raw USB access to the RTL-SDR.

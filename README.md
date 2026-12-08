@@ -6,7 +6,7 @@ Tune an HD Radio (NRSC-5) station with a cheap RTL-SDR USB dongle, and stream it
 
 ## What you need
 
-- A **Linux host** with Docker and Docker Compose v2. USB passthrough doesn't work in Docker Desktop on macOS or Windows.
+- A **Linux host** (64-bit x86 or ARM, e.g. a Raspberry Pi 4/5 on a 64-bit OS) with Docker and Docker Compose v2. USB passthrough doesn't work in Docker Desktop on macOS or Windows.
 - An **RTL-SDR dongle**, e.g. [RTL-SDR Blog V4](https://www.rtl-sdr.com/rtl-sdr-blog-v-4/) or a NooElec NESDR.
 - An **FM antenna**. The stock whip works for strong local stations; a proper FM dipole or Yagi helps HD Radio a lot.
 - An **Icecast server** to stream to, on the same machine or elsewhere on your network. It isn't included.
@@ -20,11 +20,13 @@ cd hdradio2icecast
 cp .env.example .env
 ```
 
-Edit `.env`. At minimum, set `FM_FREQUENCY` to your station and set the Icecast host, mount and source password. Then build and run:
+Edit `.env`. At minimum, set `FM_FREQUENCY` to your station and set the Icecast host, mount and source password. Then start it. The first run pulls the prebuilt image:
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
+
+To use an image built from this checkout instead, run `docker build -t ghcr.io/zacs/hdradio2icecast:latest .` before `docker compose up -d`.
 
 Watch it lock on to the station. The first `Synchronized` line usually appears within 10–60 seconds, and audio starts soon after:
 
@@ -35,6 +37,18 @@ docker compose logs -f
 Listen at `http://<icecast-host>:<port><mount>`, e.g. `http://localhost:8000/radio`.
 
 After changing `.env`, run `docker compose up -d` again to apply it.
+
+### Updating
+
+The image at `ghcr.io/zacs/hdradio2icecast:latest` is rebuilt on every change to `main`. To update, pull it and recreate the container:
+
+```bash
+docker compose pull
+```
+
+```bash
+docker compose up -d
+```
 
 ## Configuration
 
